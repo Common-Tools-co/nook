@@ -289,15 +289,23 @@ final class NotchPanelCoordinator {
             defer: false
         )
 
-        let host = NSHostingController(
+        let host = NSHostingView(
             rootView: NotchPanelView()
                 .environmentObject(meeting)
                 .environmentObject(geometry)
         )
         // The window is a stage sized by `updateLayout`. SwiftUI must never
         // resize it to fit the island, or the stage would chase the spring.
+        // `sizingOptions` alone does not stop that: on macOS 27 a hosting view
+        // that is the window's content still resizes it during an animation,
+        // which grew the hidden pill on every layout pass until AppKit aborted
+        // the app. A plain container keeps the window's size out of its reach.
         host.sizingOptions = []
-        panel.contentViewController = host
+        let stage = NSView(frame: panel.contentLayoutRect)
+        host.frame = stage.bounds
+        host.autoresizingMask = [.width, .height]
+        stage.addSubview(host)
+        panel.contentView = stage
         // The notch is black glass in every system appearance. Pinning the
         // window's appearance makes AppKit-resolved colours, SF Symbols
         // included, agree with the dark scheme SwiftUI is told to use.
