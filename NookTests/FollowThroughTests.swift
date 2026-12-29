@@ -79,7 +79,11 @@ struct FollowThroughTests {
         #expect(draft.body.contains("The team agreed on a calmer onboarding."))
         #expect(!draft.body.contains("Longer detail"))
         #expect(draft.body.contains("• Prototype the three-step onboarding"))
-        #expect(draft.body.contains("• Maya: refine the first-run copy (due Sep 30)"))
+        // The date is written the way the Mac's region writes it ("Sep 30" or
+        // "30 Sep"), so build the expected day rather than spelling it.
+        let due = Calendar.current.date(from: DateComponents(year: 2026, month: 9, day: 30))!
+        let day = due.formatted(.dateTime.month(.abbreviated).day())
+        #expect(draft.body.contains("• Maya: refine the first-run copy (due \(day))"))
         #expect(draft.body.contains("• Leo: validate permissions"))
         #expect(!draft.body.contains("Book the usability room"))
         #expect(draft.body.contains("• Who owns the launch email?"))
